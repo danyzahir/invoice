@@ -47,7 +47,7 @@ body {
   min-height: 100vh;
   transition: background .3s, color .3s;
 }
-.container { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+.container { max-width: 900px; margin: 0 auto; padding: 24px 16px; padding-bottom: 80px; }
 
 /* Header */
 header {
@@ -170,11 +170,41 @@ tbody tr:hover { background: var(--hover-row); }
 
 /* Responsive */
 @media (max-width: 600px) {
-  .form-grid { grid-template-columns: 1fr; }
-  header h1 { font-size: 1.2rem; }
+  .container { padding: 12px 10px; padding-bottom: 80px; }
+  header {
+    padding: 12px 14px; margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  header h1 { font-size: 1.1rem; }
+  .card { padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+  .card-title { font-size: 1.1rem; margin-bottom: 14px; padding-bottom: 10px; }
+  .form-grid { grid-template-columns: 1fr; gap: 12px; }
   .form-actions { flex-direction: column; }
-  .filter-bar { flex-direction: column; }
-  .total-bar { flex-direction: column; text-align: center; }
+  .form-actions .btn { width: 100%; text-align: center; padding: 14px; font-size: 1rem; }
+  .filter-bar { flex-direction: column; gap: 10px; }
+  .filter-bar .btn { width: 100%; text-align: center; padding: 12px; }
+  input[type="date"], input[type="text"] {
+    padding: 14px; font-size: 1.05rem;
+  }
+  /* Total bar hero style on mobile */
+  .total-bar {
+    flex-direction: column; text-align: center; gap: 4px;
+    padding: 18px 16px; margin-bottom: 16px; margin-top: 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .total-bar span:first-child { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+  .total-bar span:last-child { font-size: 1.6rem; }
+  /* Table mobile card style */
+  table { box-shadow: var(--shadow-sm); }
+  th { padding: 10px 8px; font-size: .8rem; }
+  td { padding: 10px 8px; font-size: .85rem; }
+  .actions { flex-direction: column; gap: 6px; }
+  .actions .btn { width: 100%; text-align: center; font-size: .78rem; padding: 8px 10px; }
+  /* Modal */
+  .modal { padding: 24px 20px; }
+  .modal .btn { display: inline-block; margin: 4px; min-width: 100px; }
+  /* Toast */
+  .toast { left: 12px; right: 12px; bottom: 16px; text-align: center; font-size: .9rem; }
 }
 
 /* Animate card entrance */
@@ -195,18 +225,24 @@ tbody tr:hover { background: var(--hover-row); }
     </div>
   </header>
 
+  <!-- Total (di atas) -->
+  <div class="total-bar">
+    <span>Total Angsuran</span>
+    <span id="totalDisplay">Rp 0</span>
+  </div>
+
   <!-- Form Card -->
   <div class="card">
     <div class="card-title">📝 Tambah Angsuran</div>
     <form id="formAngsuran" autocomplete="off">
       <div class="form-grid">
         <div>
-          <label for="inputTanggal">Tanggal</label>
-          <input type="date" id="inputTanggal" required>
+          <label for="inputJumlah">Jumlah (Rp)</label>
+          <input type="text" id="inputJumlah" inputmode="numeric" placeholder="Rp 0" required>
         </div>
         <div>
-          <label for="inputJumlah">Jumlah (Rp)</label>
-          <input type="text" id="inputJumlah" placeholder="Rp 0" required>
+          <label for="inputTanggal">Tanggal</label>
+          <input type="date" id="inputTanggal" required>
         </div>
       </div>
       <div class="form-actions">
@@ -247,12 +283,6 @@ tbody tr:hover { background: var(--hover-row); }
       </thead>
       <tbody id="tableBody"></tbody>
     </table>
-  </div>
-
-  <!-- Total -->
-  <div class="total-bar">
-    <span>Total Angsuran</span>
-    <span id="totalDisplay">Rp 0</span>
   </div>
 </div>
 
