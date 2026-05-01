@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Aplikasi pencatatan invoice angsuran pembayaran dengan desain Neobrutalism">
+<title>Invoice Angsuran - Neobrutalism</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FFFBEB;
+  --card: #FFFFFF;
+  --primary: #FFD60A;
+  --accent: #FF6B6B;
+  --black: #1A1A1A;
+  --border: 4px solid #1A1A1A;
+  --shadow: 6px 6px 0px #1A1A1A;
+  --shadow-sm: 3px 3px 0px #1A1A1A;
+  --radius: 0px;
+  --font: 'Space Grotesk', sans-serif;
+  --text: #1A1A1A;
+  --muted: #555;
+  --success: #4ADE80;
+  --table-stripe: #FFF9DB;
+  --hover-row: #FFD60A44;
+}
+.dark {
+  --bg: #1A1A1A;
+  --card: #2A2A2A;
+  --primary: #FFD60A;
+  --accent: #FF6B6B;
+  --black: #FFD60A;
+  --border: 4px solid #FFD60A;
+  --shadow: 6px 6px 0px #FFD60A;
+  --shadow-sm: 3px 3px 0px #FFD60A;
+  --text: #F5F5F5;
+  --muted: #AAA;
+  --success: #4ADE80;
+  --table-stripe: #333;
+  --hover-row: #FFD60A33;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background .3s, color .3s;
+}
+.container { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+
+/* Header */
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 24px; border-bottom: var(--border); background: var(--primary);
+  margin-bottom: 32px; border: var(--border); box-shadow: var(--shadow);
+}
+header h1 { font-size: 1.6rem; font-weight: 700; color: #1A1A1A; }
+.header-btns { display: flex; gap: 8px; }
+.btn-icon {
+  width: 44px; height: 44px; border: 3px solid #1A1A1A; background: #fff;
+  font-size: 1.2rem; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; box-shadow: 3px 3px 0 #1A1A1A;
+  transition: transform .1s, box-shadow .1s;
+}
+.btn-icon:hover { transform: translate(2px,2px); box-shadow: 1px 1px 0 #1A1A1A; }
+.btn-icon:active { transform: translate(3px,3px); box-shadow: none; }
+
+/* Card */
+.card {
+  background: var(--card); border: var(--border); box-shadow: var(--shadow);
+  padding: 28px; margin-bottom: 28px;
+  transition: transform .1s, box-shadow .1s;
+}
+.card-title {
+  font-size: 1.3rem; font-weight: 700; margin-bottom: 20px;
+  padding-bottom: 12px; border-bottom: 3px solid var(--black);
+}
+
+/* Form */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+label { font-weight: 700; font-size: .9rem; margin-bottom: 6px; display: block; }
+input[type="date"], input[type="text"] {
+  width: 100%; padding: 12px 14px; border: var(--border); background: var(--bg);
+  font-family: var(--font); font-size: 1rem; font-weight: 600;
+  box-shadow: var(--shadow-sm); outline: none; color: var(--text);
+  transition: transform .1s, box-shadow .1s;
+}
+input:focus { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--black); }
+.form-actions { display: flex; gap: 12px; margin-top: 20px; }
+.btn {
+  padding: 12px 24px; border: 3px solid #1A1A1A; font-family: var(--font);
+  font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm);
+  transition: transform .1s, box-shadow .1s; text-transform: uppercase;
+}
+.btn:hover { transform: translate(2px,2px); box-shadow: 1px 1px 0 #1A1A1A; }
+.btn:active { transform: translate(3px,3px); box-shadow: none; }
+.btn-primary { background: var(--primary); color: #1A1A1A; }
+.btn-update { background: var(--success); color: #1A1A1A; display: none; }
+.btn-cancel { background: #ccc; color: #1A1A1A; display: none; }
+.btn-danger { background: var(--accent); color: #fff; }
+.btn-sm { padding: 8px 14px; font-size: .8rem; }
+.btn-outline { background: transparent; color: var(--text); border-color: var(--black); }
+
+/* Filter */
+.filter-bar {
+  display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.filter-bar .field { flex: 1; min-width: 140px; }
+.filter-bar input { padding: 10px; }
+
+/* Table */
+.table-wrapper { overflow-x: auto; }
+table {
+  width: 100%; border-collapse: collapse; border: var(--border);
+  background: var(--card); box-shadow: var(--shadow);
+}
+thead { background: var(--primary); }
+th {
+  padding: 14px 12px; text-align: left; font-weight: 700; font-size: .9rem;
+  border: 3px solid #1A1A1A; color: #1A1A1A;
+}
+td {
+  padding: 12px; border: 2px solid var(--black); font-weight: 600;
+  font-size: .95rem;
+}
+tbody tr { transition: background .15s; }
+tbody tr:nth-child(even) { background: var(--table-stripe); }
+tbody tr:hover { background: var(--hover-row); }
+.actions { display: flex; gap: 8px; }
+
+/* Total */
+.total-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px; border: var(--border); background: var(--primary);
+  box-shadow: var(--shadow); margin-top: 20px; flex-wrap: wrap; gap: 10px;
+}
+.total-bar span { font-weight: 700; font-size: 1.2rem; color: #1A1A1A; }
+
+/* Empty State */
+.empty {
+  text-align: center; padding: 40px; font-size: 1.1rem;
+  color: var(--muted); font-weight: 600;
+}
+
+/* Confirm Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: none; align-items: center; justify-content: center; z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--card); border: var(--border); box-shadow: 8px 8px 0 #1A1A1A;
+  padding: 32px; max-width: 400px; width: 90%; text-align: center;
+}
+.modal h3 { margin-bottom: 12px; font-size: 1.2rem; }
+.modal p { margin-bottom: 24px; color: var(--muted); }
+.modal .btn { margin: 0 6px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; padding: 14px 24px;
+  border: 3px solid #1A1A1A; font-family: var(--font); font-weight: 700;
+  box-shadow: var(--shadow-sm); transform: translateY(120px);
+  transition: transform .3s; z-index: 200; background: var(--success); color: #1A1A1A;
+}
+.toast.show { transform: translateY(0); }
+.toast.error { background: var(--accent); color: #fff; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; }
+  header h1 { font-size: 1.2rem; }
+  .form-actions { flex-direction: column; }
+  .filter-bar { flex-direction: column; }
+  .total-bar { flex-direction: column; text-align: center; }
+}
+
+/* Animate card entrance */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card, header, .total-bar { animation: slideUp .4s ease; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💰 Invoice Angsuran</h1>
+    <div class="header-btns">
+      <button class="btn-icon" id="btnDark" title="Dark Mode">🌙</button>
+      <button class="btn-icon" id="btnExport" title="Export CSV">📥</button>
+    </div>
+  </header>
+
+  <!-- Form Card -->
+  <div class="card">
+    <div class="card-title">📝 Tambah Angsuran</div>
+    <form id="formAngsuran" autocomplete="off">
+      <div class="form-grid">
+        <div>
+          <label for="inputTanggal">Tanggal</label>
+          <input type="date" id="inputTanggal" required>
+        </div>
+        <div>
+          <label for="inputJumlah">Jumlah (Rp)</label>
+          <input type="text" id="inputJumlah" placeholder="Rp 0" required>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="btnTambah">➕ Tambah Data</button>
+        <button type="button" class="btn btn-update" id="btnUpdate">✏️ Update Data</button>
+        <button type="button" class="btn btn-cancel" id="btnCancel">✖ Batal</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filter Card -->
+  <div class="card">
+    <div class="card-title">🔍 Filter Tanggal</div>
+    <div class="filter-bar">
+      <div class="field">
+        <label for="filterDari">Dari</label>
+        <input type="date" id="filterDari">
+      </div>
+      <div class="field">
+        <label for="filterSampai">Sampai</label>
+        <input type="date" id="filterSampai">
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnFilter">Filter</button>
+      <button class="btn btn-outline btn-sm" id="btnReset">Reset</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:50px">No</th>
+          <th>Tanggal</th>
+          <th>Jumlah</th>
+          <th style="width:170px">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Total -->
+  <div class="total-bar">
+    <span>Total Angsuran</span>
+    <span id="totalDisplay">Rp 0</span>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="modalDelete">
+  <div class="modal">
+    <h3>⚠️ Hapus Data?</h3>
+    <p>Data yang dihapus tidak bisa dikembalikan.</p>
+    <button class="btn btn-danger btn-sm" id="btnConfirmDel">Hapus</button>
+    <button class="btn btn-outline btn-sm" id="btnCancelDel">Batal</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== State =====
+const STORAGE_KEY = 'invoice_angsuran_data';
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+let editIndex = -1;
+let deleteIndex = -1;
+let filterFrom = '';
+let filterTo = '';
+
+// ===== DOM =====
+const $ = id => document.getElementById(id);
+const form = $('formAngsuran');
+const inputTanggal = $('inputTanggal');
+const inputJumlah = $('inputJumlah');
+const btnTambah = $('btnTambah');
+const btnUpdate = $('btnUpdate');
+const btnCancel = $('btnCancel');
+const tableBody = $('tableBody');
+const totalDisplay = $('totalDisplay');
+const toast = $('toast');
+const modalDelete = $('modalDelete');
+
+// ===== Helpers =====
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function formatRupiah(num) {
+  return 'Rp ' + Number(num).toLocaleString('id-ID');
+}
+
+function parseRupiah(str) {
+  return parseInt(str.replace(/[^\d]/g, ''), 10) || 0;
+}
+
+function formatDateDisplay(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+}
+
+function showToast(msg, isError = false) {
+  toast.textContent = msg;
+  toast.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => { toast.className = 'toast'; }, 2500);
+}
+
+// ===== Render =====
+function render() {
+  let filtered = data;
+  if (filterFrom || filterTo) {
+    filtered = data.filter(item => {
+      if (filterFrom && item.tanggal < filterFrom) return false;
+      if (filterTo && item.tanggal > filterTo) return false;
+      return true;
+    });
+  }
+
+  if (filtered.length === 0) {
+    tableBody.innerHTML = '<tr><td colspan="4" class="empty">Belum ada data angsuran 📭</td></tr>';
+  } else {
+    tableBody.innerHTML = filtered.map((item, i) => {
+      const realIndex = data.indexOf(item);
+      return `<tr>
+        <td>${i + 1}</td>
+        <td>${formatDateDisplay(item.tanggal)}</td>
+        <td>${formatRupiah(item.jumlah)}</td>
+        <td class="actions">
+          <button class="btn btn-primary btn-sm" onclick="editItem(${realIndex})">✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete(${realIndex})">🗑️ Hapus</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const total = filtered.reduce((sum, item) => sum + item.jumlah, 0);
+  totalDisplay.textContent = formatRupiah(total);
+}
+
+// ===== Format input on-the-fly =====
+inputJumlah.addEventListener('input', function () {
+  const num = parseRupiah(this.value);
+  this.value = num ? formatRupiah(num) : '';
+});
+
+// ===== Create =====
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const tanggal = inputTanggal.value;
+  const jumlah = parseRupiah(inputJumlah.value);
+
+  if (!tanggal) { showToast('Tanggal harus diisi!', true); return; }
+  if (!jumlah || jumlah <= 0) { showToast('Jumlah harus angka > 0!', true); return; }
+
+  data.push({ tanggal, jumlah });
+  saveData();
+  form.reset();
+  showToast('Data berhasil ditambahkan ✅');
+  render();
+});
+
+// ===== Edit =====
+window.editItem = function (index) {
+  editIndex = index;
+  const item = data[index];
+  inputTanggal.value = item.tanggal;
+  inputJumlah.value = formatRupiah(item.jumlah);
+  btnTambah.style.display = 'none';
+  btnUpdate.style.display = 'inline-block';
+  btnCancel.style.display = 'inline-block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+// ===== Update =====
+btnUpdate.addEventListener('click', function () {
+  const tanggal = inputTanggal.value;
+  const jumlah = parseRupiah(inputJumlah.value);
+  if (!tanggal) { showToast('Tanggal harus diisi!', true); return; }
+  if (!jumlah || jumlah <= 0) { showToast('Jumlah harus angka > 0!', true); return; }
+
+  data[editIndex] = { tanggal, jumlah };
+  saveData();
+  cancelEdit();
+  showToast('Data berhasil diupdate ✅');
+  render();
+});
+
+// ===== Cancel Edit =====
+function cancelEdit() {
+  editIndex = -1;
+  form.reset();
+  btnTambah.style.display = 'inline-block';
+  btnUpdate.style.display = 'none';
+  btnCancel.style.display = 'none';
+}
+btnCancel.addEventListener('click', cancelEdit);
+
+// ===== Delete =====
+window.confirmDelete = function (index) {
+  deleteIndex = index;
+  modalDelete.classList.add('active');
+};
+$('btnConfirmDel').addEventListener('click', function () {
+  data.splice(deleteIndex, 1);
+  saveData();
+  modalDelete.classList.remove('active');
+  showToast('Data berhasil dihapus 🗑️');
+  render();
+});
+$('btnCancelDel').addEventListener('click', function () {
+  modalDelete.classList.remove('active');
+});
+
+// ===== Filter =====
+$('btnFilter').addEventListener('click', function () {
+  filterFrom = $('filterDari').value;
+  filterTo = $('filterSampai').value;
+  render();
+});
+$('btnReset').addEventListener('click', function () {
+  $('filterDari').value = '';
+  $('filterSampai').value = '';
+  filterFrom = '';
+  filterTo = '';
+  render();
+});
+
+// ===== Export CSV =====
+$('btnExport').addEventListener('click', function () {
+  if (data.length === 0) { showToast('Tidak ada data untuk diexport!', true); return; }
+  let csv = 'No,Tanggal,Jumlah\n';
+  data.forEach((item, i) => {
+    csv += `${i + 1},${item.tanggal},${item.jumlah}\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'angsuran_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+  showToast('CSV berhasil diexport 📥');
+});
+
+// ===== Dark Mode =====
+$('btnDark').addEventListener('click', function () {
+  document.body.classList.toggle('dark');
+  this.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+  localStorage.setItem('dark_mode', document.body.classList.contains('dark'));
+});
+if (localStorage.getItem('dark_mode') === 'true') {
+  document.body.classList.add('dark');
+  $('btnDark').textContent = '☀️';
+}
+
+// ===== Init =====
+render();
+</script>
+</body>
+</html>
